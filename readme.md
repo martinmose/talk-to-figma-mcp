@@ -1,36 +1,124 @@
-# Cursor Talk to Figma MCP
+# Talk to Figma MCP
 
-This project implements a Model Context Protocol (MCP) integration between Cursor AI and Figma, allowing Cursor to communicate with Figma for reading designs and modifying them programmatically.
+This project implements a Model Context Protocol (MCP) integration with Figma, allowing AI assistants (like Claude, Cursor, or any MCP-compatible client) to communicate with Figma for reading designs and modifying them programmatically.
 
 https://github.com/user-attachments/assets/129a14d2-ed73-470f-9a4c-2240b2a4885c
 
 ## Project Structure
 
 - `src/talk_to_figma_mcp/` - TypeScript MCP server for Figma integration
-- `src/cursor_mcp_plugin/` - Figma plugin for communicating with Cursor
+- `src/figma_mcp_plugin/` - Figma plugin for communicating with MCP clients
 - `src/socket.ts` - WebSocket server that facilitates communication between the MCP server and Figma plugin
 
-## Get Started
+## Quick Start (Recommended)
 
-1. Install Bun if you haven't already:
+**No installation needed!** Just configure your AI assistant:
 
-```bash
-curl -fsSL https://bun.sh/install | bash
+### Claude Desktop
+
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%/Claude/claude_desktop_config.json` (Windows):
+
+```json
+{
+  "mcpServers": {
+    "figma": {
+      "command": "npx",
+      "args": ["-y", "talk-to-figma-mcp@latest"]
+    }
+  }
+}
 ```
 
-2. Run setup, this will also install MCP in your Cursor's active project
+### Cursor
 
-```bash
-bun setup
+Add to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "figma": {
+      "command": "npx",
+      "args": ["-y", "talk-to-figma-mcp@latest"]
+    }
+  }
+}
 ```
 
-3. Start the Websocket server
+### Figma Plugin
 
+**Option 1: Figma Community (Easiest)**
+Install from [Figma Community](https://www.figma.com/community/plugin/1485687494525374295/cursor-talk-to-figma-mcp-plugin)
+
+**Option 2: From npm package**
+The Figma plugin files are included in the npm package. After installing:
+```bash
+npm install -g talk-to-figma-mcp
+```
+
+Find the plugin at:
+- macOS/Linux: `~/.nvm/versions/node/vX.X.X/lib/node_modules/talk-to-figma-mcp/src/figma_mcp_plugin/`
+- Windows: `%APPDATA%\npm\node_modules\talk-to-figma-mcp\src\figma_mcp_plugin\`
+
+Then in Figma: Plugins → Development → Import plugin from manifest → Select `manifest.json`
+
+**Option 3: Local development** - See [Local Development](#local-development)
+
+### WebSocket Server
+
+Start the server to enable communication:
+
+```bash
+npx talk-to-figma-socket
+```
+
+Or install globally:
+
+```bash
+npm install -g talk-to-figma-mcp
+talk-to-figma-socket
+```
+
+That's it! Now open the Figma plugin, connect to `localhost:3055`, and start using AI with Figma.
+
+## Remote Deployment
+
+For production use or web-based Figma, you can deploy the WebSocket server remotely:
+
+### Using Docker
+
+1. Build the Docker image:
+```bash
+docker build -t talk-to-figma-mcp .
+```
+
+2. Run with custom port (optional):
+```bash
+docker run -p 3055:3055 -e FIGMA_PORT=3055 talk-to-figma-mcp
+```
+
+### Manual Deployment
+
+1. Deploy to your server (VPS, cloud instance, etc.)
+2. Set environment variable:
+```bash
+export FIGMA_PORT=3055  # or your preferred port
+```
+
+3. Start the WebSocket server:
 ```bash
 bun socket
 ```
 
-4. **NEW** Install Figma plugin from [Figma community page](https://www.figma.com/community/plugin/1485687494525374295/cursor-talk-to-figma-mcp-plugin) or [install locally](#figma-plugin)
+4. Configure SSL/TLS with a reverse proxy (nginx, Caddy, etc.) for `wss://` support
+
+### Connecting from Figma Plugin
+
+1. Open the Figma plugin
+2. Enter your server URL: `wss://your-domain.com` (or `ws://localhost` for local)
+3. Enter your port: `3055` (or your custom port)
+4. Click Connect
+
+**Note**: For web-based Figma, you must use `wss://` (secure WebSocket) with a valid SSL certificate.
 
 ## Quick Video Tutorial
 
@@ -46,37 +134,82 @@ Thanks to [@dusskapark](https://github.com/dusskapark) for contributing the bulk
 Another contribution from [@dusskapark](https://github.com/dusskapark)
 Propagate component instance overrides from a source instance to multiple target instances with a single command. This feature dramatically reduces repetitive design work when working with component instances that need similar customizations. Check out our [demo video](https://youtu.be/uvuT8LByroI).
 
-## Development Setup
+## Local Development
 
-To develop, update your mcp config to direct to your local directory.
+For contributors or if you want to modify the source code:
 
+1. Clone the repository:
+```bash
+git clone https://github.com/grab/cursor-talk-to-figma-mcp.git
+cd cursor-talk-to-figma-mcp
+```
+
+2. Install dependencies:
+```bash
+bun install  # or npm install
+```
+
+3. Build the project:
+```bash
+bun run build
+```
+
+4. Start the WebSocket server:
+```bash
+bun socket
+```
+
+5. Link the Figma plugin locally:
+   - In Figma: Plugins → Development → Import plugin from manifest
+   - Select `src/figma_mcp_plugin/manifest.json`
+
+6. Configure your MCP client to use local version:
 ```json
 {
   "mcpServers": {
-    "TalkToFigma": {
-      "command": "bun",
-      "args": ["/path-to-repo/src/talk_to_figma_mcp/server.ts"]
+    "figma": {
+      "command": "node",
+      "args": ["/path/to/cursor-talk-to-figma-mcp/dist/server.js"]
     }
   }
 }
 ```
 
-## Manual Setup and Installation
+## Advanced Configuration
 
-### MCP Server: Integration with Cursor
+This server works with any MCP-compatible client. Here are examples for popular clients:
 
-Add the server to your Cursor MCP configuration in `~/.cursor/mcp.json`:
+### Claude Desktop
+
+Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
 
 ```json
 {
   "mcpServers": {
     "TalkToFigma": {
       "command": "bunx",
-      "args": ["cursor-talk-to-figma-mcp@latest"]
+      "args": ["talk-to-figma-mcp@latest"]
     }
   }
 }
 ```
+
+### Cursor
+
+Add to your Cursor MCP configuration (`~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "TalkToFigma": {
+      "command": "bunx",
+      "args": ["talk-to-figma-mcp@latest"]
+    }
+  }
+}
+```
+
+
 
 ### WebSocket Server
 
@@ -90,37 +223,23 @@ bun socket
 
 1. In Figma, go to Plugins > Development > New Plugin
 2. Choose "Link existing plugin"
-3. Select the `src/cursor_mcp_plugin/manifest.json` file
+3. Select the `src/figma_mcp_plugin/manifest.json` file
 4. The plugin should now be available in your Figma development plugins
 
-## Windows + WSL Guide
+## Environment Variables
 
-1. Install bun via powershell
-
-```bash
-powershell -c "irm bun.sh/install.ps1|iex"
-```
-
-2. Uncomment the hostname `0.0.0.0` in `src/socket.ts`
-
-```typescript
-// uncomment this to allow connections in windows wsl
-hostname: "0.0.0.0",
-```
-
-3. Start the websocket
-
-```bash
-bun socket
-```
+- `FIGMA_PORT` or `WS_PORT` - WebSocket server port (default: 3055)
+- `--server` - Server URL for MCP client (e.g., `--server=your-domain.com`)
+- `--port` - Override port from command line
 
 ## Usage
 
-1. Start the WebSocket server
-2. Install the MCP server in Cursor
-3. Open Figma and run the Cursor MCP Plugin
-4. Connect the plugin to the WebSocket server by joining a channel using `join_channel`
-5. Use Cursor to communicate with Figma using the MCP tools
+1. Start the WebSocket server (`bun socket`)
+2. Configure the MCP server in your AI assistant client
+3. Open Figma and run the MCP plugin
+4. In the plugin, enter your server URL and port, then click Connect
+5. The plugin automatically joins a channel - share the channel name with your AI assistant
+6. Use your AI assistant to communicate with Figma using the MCP tools
 
 ## MCP Tools
 
@@ -217,10 +336,10 @@ The MCP server includes several helper prompts to guide you through complex desi
 1. Navigate to the Figma plugin directory:
 
    ```
-   cd src/cursor_mcp_plugin
+   cd src/figma_mcp_plugin
    ```
 
-2. Edit code.js and ui.html
+2. Edit code.js and ui.html as needed
 
 ## Best Practices
 

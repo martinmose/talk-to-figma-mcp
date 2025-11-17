@@ -1,8 +1,11 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/talk_to_figma_mcp/server.ts'],
-  format: ['cjs', 'esm'],
+  entry: {
+    server: 'src/talk_to_figma_mcp/server.ts',
+    socket: 'src/socket.ts'
+  },
+  format: ['esm'],
   dts: true,
   clean: true,
   outDir: 'dist',

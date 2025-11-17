@@ -1,17 +1,42 @@
 {
-  "name": "cursor-talk-to-figma-mcp",
-  "description": "Cursor Talk to Figma MCP",
-  "version": "0.3.5",
+  "name": "talk-to-figma-mcp",
+  "description": "Model Context Protocol server for AI-assisted Figma design operations. Works with Claude Desktop, Cursor, and any MCP-compatible client.",
+  "version": "0.4.0",
+  "license": "MIT",
+  "author": "Your Name",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grab/cursor-talk-to-figma-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "figma",
+    "ai",
+    "claude",
+    "cursor",
+    "design-automation",
+    "figma-plugin"
+  ],
+  "homepage": "https://github.com/grab/cursor-talk-to-figma-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/grab/cursor-talk-to-figma-mcp/issues"
+  },
   "module": "dist/server.js",
   "main": "dist/server.js",
   "bin": {
-    "cursor-talk-to-figma-mcp": "dist/server.js"
+    "talk-to-figma-mcp": "dist/server.js",
+    "talk-to-figma-socket": "dist/socket.js"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "src/figma_mcp_plugin"
   ],
   "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "bun run dist/server.js",
     "socket": "bun run src/socket.ts",

@@ -1,9 +1,10 @@
-// This is the main code file for the Cursor MCP Figma plugin
-// It handles Figma API commands
+// This is the main code file for the Talk to Figma MCP plugin
+// It handles Figma API commands from MCP clients
 
 // Plugin state
 const state = {
   serverPort: 3055, // Default port
+  serverUrl: "localhost", // Default server URL
 };
 
 
@@ -96,9 +97,13 @@ function updateSettings(settings) {
   if (settings.serverPort) {
     state.serverPort = settings.serverPort;
   }
+  if (settings.serverUrl) {
+    state.serverUrl = settings.serverUrl;
+  }
 
   figma.clientStorage.setAsync("settings", {
     serverPort: state.serverPort,
+    serverUrl: state.serverUrl,
   });
 }
 
@@ -1399,6 +1404,9 @@ async function setTextContent(params) {
       if (savedSettings.serverPort) {
         state.serverPort = savedSettings.serverPort;
       }
+      if (savedSettings.serverUrl) {
+        state.serverUrl = savedSettings.serverUrl;
+      }
     }
 
     // Send initial settings to UI
@@ -1406,6 +1414,7 @@ async function setTextContent(params) {
       type: "init-settings",
       settings: {
         serverPort: state.serverPort,
+        serverUrl: state.serverUrl,
       },
     });
   } catch (error) {

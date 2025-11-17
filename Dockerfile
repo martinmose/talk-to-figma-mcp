@@ -10,7 +10,7 @@ COPY package*.json ./
 RUN bun install
 
 # Expose the port on which the API will listen
-EXPOSE 3055
+EXPOSE ${FIGMA_PORT:-3055}
 
 # Run the server when the container launches
 CMD ["bun", "src/talk_to_figma_mcp/server.ts"]

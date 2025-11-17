@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import { Server, ServerWebSocket } from "bun";
 
 // Store clients by channel
@@ -36,10 +38,10 @@ function handleConnection(ws: ServerWebSocket<any>) {
   };
 }
 
+const PORT = process.env.WS_PORT || 3055;
+
 const server = Bun.serve({
-  port: 3055,
-  // uncomment this to allow connections in windows wsl
-  // hostname: "0.0.0.0",
+  port: PORT,
   fetch(req: Request, server: Server) {
     // Handle CORS preflight
     if (req.method === "OPTIONS") {

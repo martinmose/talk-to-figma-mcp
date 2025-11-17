@@ -1,0 +1,26 @@
+# Source files
+src/talk_to_figma_mcp/
+src/socket.ts
+tsconfig.json
+tsup.config.ts
+
+# Development files
+.git/
+.github/
+scripts/
+AGENTS.md
+DRAGME.md
+
+# Build artifacts
+node_modules/
+bun.lock
+*.log
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Keep these
+!dist/
+!src/figma_mcp_plugin/
+!README.md

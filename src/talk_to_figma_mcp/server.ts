@@ -79,11 +79,25 @@ const server = new McpServer({
   version: "1.0.0",
 });
 
+// Helper function to get server port from environment
+function getServerPort(): number {
+  const envPort = process.env.FIGMA_PORT || process.env.WS_PORT;
+  if (envPort) {
+    const port = parseInt(envPort, 10);
+    if (!isNaN(port) && port >= 1024 && port <= 65535) {
+      return port;
+    }
+  }
+  return 3055;
+}
+
 // Add command line argument parsing
 const args = process.argv.slice(2);
 const serverArg = args.find(arg => arg.startsWith('--server='));
+const portArg = args.find(arg => arg.startsWith('--port='));
 const serverUrl = serverArg ? serverArg.split('=')[1] : 'localhost';
-const WS_URL = serverUrl === 'localhost' ? `ws://${serverUrl}` : `wss://${serverUrl}`;
+const serverPort = portArg ? parseInt(portArg.split('=')[1], 10) : getServerPort();
+const WS_URL = serverUrl === 'localhost' ? `ws://${serverUrl}:${serverPort}` : `wss://${serverUrl}:${serverPort}`;
 
 // Document Info Tool
 server.tool(
